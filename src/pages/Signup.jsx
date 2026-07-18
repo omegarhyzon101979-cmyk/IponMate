@@ -24,6 +24,7 @@ export default function Signup() {
     }
 
     setLoading(true);
+    setLoading(false);
 
     const { data, error } = await supabase.auth.signUp({
       email,
