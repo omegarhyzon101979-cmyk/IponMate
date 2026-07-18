@@ -1,0 +1,388 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Poppins',sans-serif;
+}
+
+html{
+    width:100%;
+    overflow-x:hidden;
+}
+
+body{
+    width:100%;
+    min-height:100vh;
+    overflow-x:hidden;
+    background:linear-gradient(135deg,#EFF6FF,#DBEAFE,#BFDBFE);
+}
+
+#root{
+    width:100%;
+    min-height:100vh;
+}
+
+/* ========================= */
+/* Main Container */
+/* ========================= */
+
+.App{
+    width:100%;
+    max-width:1400px;
+    margin:0 auto;
+    padding:40px;
+}
+/* ========================= */
+/* Logo */
+/* ========================= */
+
+.logo-container{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap:18px;
+    flex-wrap:wrap;
+    text-align:center;
+}
+
+.logo{
+    width:75px;
+    height:75px;
+    object-fit:contain;
+}
+
+.title{
+    font-size:3rem;
+    font-weight:700;
+    color:#2563EB;
+}
+
+.subtitle{
+    margin:18px auto 45px;
+    max-width:750px;
+    text-align:center;
+    color:#64748B;
+    line-height:1.7;
+}
+
+/* ========================= */
+/* Main Card */
+/* ========================= */
+
+.card{
+    width:100%;
+    background:#fff;
+    padding:35px;
+    border-radius:20px;
+    box-shadow:0 10px 25px rgba(0,0,0,.08);
+}
+
+/* ========================= */
+/* Form */
+/* ========================= */
+
+.form-container{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+    gap:25px;
+}
+
+.input-group{
+    display:flex;
+    flex-direction:column;
+}
+
+.input-group label{
+    margin-bottom:8px;
+    font-weight:600;
+    color:#374151;
+}
+
+.input-group input{
+    width:100%;
+    padding:14px;
+    border-radius:10px;
+    border:1px solid #D1D5DB;
+    font-size:16px;
+    outline:none;
+    transition:.3s;
+}
+
+.input-group input:focus{
+    border-color:#2563EB;
+    box-shadow:0 0 10px rgba(37,99,235,.2);
+}
+
+/* ========================= */
+/* Buttons */
+/* ========================= */
+
+.btns{
+    margin-top:35px;
+    display:flex;
+    justify-content:center;
+    flex-wrap:wrap;
+    gap:18px;
+}
+
+.btn{
+    flex:1 1 180px;
+    max-width:250px;
+    padding:14px;
+    border:none;
+    border-radius:10px;
+    background:#2563EB;
+    color:white;
+    font-size:16px;
+    font-weight:600;
+    cursor:pointer;
+    transition:.3s;
+}
+
+.btn:hover{
+    background:#1D4ED8;
+    transform:translateY(-3px);
+}
+
+/* ========================= */
+/* Overview */
+/* ========================= */
+
+.overview{
+    margin-top:50px;
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+    gap:22px;
+}
+
+/* Overview Section */
+.overview{
+    margin-top:50px;
+    display:grid;
+    grid-template-columns:repeat(2, minmax(280px, 350px));
+    justify-content:center;
+    gap:25px;
+    width:100%;
+}
+
+/* Overview Cards */
+.overview-card{
+    background:#fff;
+    border-radius:18px;
+    padding:30px;
+    box-shadow:0 8px 20px rgba(0,0,0,.08);
+
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+
+    text-align:center;
+
+    min-height:170px;
+
+    transition:.3s;
+}
+
+.overview-card:hover{
+    transform:translateY(-6px);
+}
+
+.overview-card h3{
+    color:#64748B;
+    font-size:22px;
+    margin-bottom:15px;
+}
+
+.overview-card h2{
+    color:#2563EB;
+    font-size:2.4rem;
+    font-weight:700;
+}
+
+/* ========================= */
+/* Features */
+/* ========================= */
+
+.features{
+    margin-top:60px;
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+    gap:25px;
+}
+
+.feature-card{
+    background:white;
+    padding:28px;
+    border-radius:18px;
+    box-shadow:0 8px 20px rgba(0,0,0,.08);
+    transition:.3s;
+}
+
+.feature-card:hover{
+    transform:translateY(-6px);
+}
+
+.feature-card h3{
+    color:#2563EB;
+    margin-bottom:15px;
+}
+
+.feature-card p{
+    color:#64748B;
+    line-height:1.7;
+}
+
+/* ===========================
+   LARGE DESKTOP
+=========================== */
+
+@media (min-width:1400px){
+
+    .overview{
+        gap:40px;
+    }
+
+    .overview-card{
+        width:380px;
+        min-height:190px;
+    }
+
+    .overview-card h2{
+        font-size:3rem;
+    }
+
+}
+
+/* ===========================
+   DESKTOP
+=========================== */
+
+@media (max-width:1200px){
+
+    .overview-card{
+        width:330px;
+    }
+
+}
+
+/* ===========================
+   TABLET
+=========================== */
+
+@media (max-width:768px){
+
+    .overview{
+        flex-direction:column;
+        align-items:center;
+        gap:20px;
+    }
+
+    .overview-card{
+        width:100%;
+        max-width:450px;
+        min-height:160px;
+    }
+
+    .overview-card h2{
+        font-size:2.2rem;
+    }
+
+}
+
+/* ===========================
+   MOBILE
+=========================== */
+
+@media (max-width:480px){
+
+    .overview{
+        gap:15px;
+    }
+
+    .overview-card{
+        width:100%;
+        max-width:100%;
+        min-height:140px;
+        padding:20px;
+    }
+
+    .overview-card h3{
+        font-size:20px;
+    }
+
+    .overview-card h2{
+        font-size:1.9rem;
+    }
+
+}
+/* ========================= */
+/* Mobile */
+/* ========================= */
+@media (max-width:480px){
+
+.overview-card{
+    max-width:100%;
+    min-height:150px;
+    padding:22px;
+}
+
+.overview-card h2{
+    font-size:2rem;
+}
+
+.overview-card h3{
+    font-size:18px;
+}
+
+}
+
+/* ========================= */
+/* Small Phones */
+/* ========================= */
+
+@media (max-width:480px){
+
+.App{
+    padding:20px 12px;
+}
+
+.logo{
+    width:55px;
+    height:55px;
+}
+
+.title{
+    font-size:1.7rem;
+}
+
+.subtitle{
+    font-size:14px;
+}
+
+.card{
+    padding:18px;
+}
+
+.overview-card,
+.feature-card{
+    padding:20px;
+}
+
+.overview-card h2{
+    font-size:1.5rem;
+}
+
+.btn{
+    font-size:15px;
+    padding:12px;
+}
+
+.input-group input{
+    padding:12px;
+    font-size:15px;
+}
+
+}

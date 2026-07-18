@@ -1,0 +1,27 @@
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+html,
+body,
+#root{
+    width:100%;
+    min-height:100%;
+}
+
+body{
+    margin:0;
+    padding:0;
+    display:block;      /* Remove Vite's flex centering */
+    overflow-x:hidden;
+    background:#f8fbff;
+}
+
+#root{
+    width:100%;
+    min-height:100vh;
+    margin:0;
+    padding:0;
+}

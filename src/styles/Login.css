@@ -1,0 +1,375 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Poppins',sans-serif;
+}
+
+body{
+    min-height:100vh;
+    background:linear-gradient(-45deg,#EFF6FF,#DBEAFE,#BFDBFE,#EFF6FF);
+    background-size:400% 400%;
+    animation:bgMove 15s ease infinite;
+}
+
+/* ===========================
+    PAGE
+=========================== */
+
+.auth-page{
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:30px;
+}
+
+/* ===========================
+    CONTAINER
+=========================== */
+
+.auth-container{
+    width:100%;
+    max-width:1200px;
+    min-height:650px;
+
+    display:flex;
+    overflow:hidden;
+
+    border-radius:30px;
+
+    background:rgba(255,255,255,.85);
+
+    backdrop-filter:blur(18px);
+
+    box-shadow:
+    0 25px 60px rgba(0,0,0,.15);
+}
+
+.login-layout{
+    flex-direction:row;
+}
+
+.signup-layout{
+    flex-direction:row;
+}
+
+/* ===========================
+    FORM
+=========================== */
+
+.auth-form{
+    flex:1;
+
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+
+    padding:70px;
+}
+
+.auth-form h1{
+    color:#2563EB;
+    font-size:2.8rem;
+    margin-bottom:10px;
+}
+
+.auth-form p{
+    color:#64748B;
+    margin-bottom:35px;
+    line-height:1.7;
+}
+
+.auth-form input{
+
+    width:100%;
+
+    padding:16px 18px;
+
+    margin-bottom:18px;
+
+    border:none;
+
+    border-radius:14px;
+
+    background:#F8FAFC;
+
+    font-size:15px;
+
+    transition:.3s;
+}
+
+.auth-form input:focus{
+
+    outline:none;
+
+    background:white;
+
+    box-shadow:
+    0 0 0 3px rgba(37,99,235,.15);
+}
+
+/* ===========================
+    BUTTON
+=========================== */
+
+.auth-btn{
+
+    margin-top:10px;
+
+    padding:16px;
+
+    border:none;
+
+    border-radius:14px;
+
+    background:#2563EB;
+
+    color:white;
+
+    font-size:16px;
+
+    font-weight:600;
+
+    cursor:pointer;
+
+    transition:.3s;
+}
+
+.auth-btn:hover{
+
+    background:#1D4ED8;
+
+    transform:translateY(-3px);
+
+    box-shadow:
+    0 12px 25px rgba(37,99,235,.25);
+}
+
+/* ===========================
+    FOOTER
+=========================== */
+
+.auth-footer{
+
+    margin-top:25px;
+
+    text-align:center;
+
+    color:#64748B;
+}
+
+.auth-footer a{
+
+    margin-left:6px;
+
+    color:#2563EB;
+
+    font-weight:600;
+
+    text-decoration:none;
+}
+
+.auth-footer a:hover{
+    text-decoration:underline;
+}
+
+/* ===========================
+    LOGO SIDE
+=========================== */
+
+.auth-logo-side{
+
+    flex:1;
+
+    display:flex;
+
+    flex-direction:column;
+
+    justify-content:center;
+
+    align-items:center;
+
+    text-align:center;
+
+    background:
+    linear-gradient(135deg,#2563EB,#3B82F6);
+
+    color:white;
+
+    padding:60px;
+}
+
+.auth-logo-side h2{
+
+    margin-top:25px;
+
+    font-size:2.6rem;
+}
+
+.auth-logo-side p{
+
+    margin-top:12px;
+
+    max-width:320px;
+
+    line-height:1.8;
+
+    opacity:.9;
+}
+
+/* ===========================
+    LOGO
+=========================== */
+
+.floating-logo{
+
+    width:170px;
+
+    animation:float 4s ease-in-out infinite;
+}
+
+/* ===========================
+    ANIMATIONS
+=========================== */
+
+@keyframes float{
+
+    0%{
+
+        transform:translateY(0px);
+    }
+
+    50%{
+
+        transform:translateY(-18px);
+    }
+
+    100%{
+
+        transform:translateY(0px);
+    }
+
+}
+
+@keyframes bgMove{
+
+    0%{
+
+        background-position:0% 50%;
+    }
+
+    50%{
+
+        background-position:100% 50%;
+    }
+
+    100%{
+
+        background-position:0% 50%;
+    }
+
+}
+
+/* ===========================
+    TABLETS
+=========================== */
+
+@media(max-width:900px){
+
+.auth-container{
+
+    flex-direction:column;
+}
+
+.signup-layout{
+
+    flex-direction:column-reverse;
+}
+
+.login-layout{
+
+    flex-direction:column;
+}
+
+.auth-form{
+
+    padding:45px;
+}
+
+.auth-logo-side{
+
+    padding:45px;
+}
+
+.floating-logo{
+
+    width:120px;
+}
+
+.auth-logo-side h2{
+
+    font-size:2rem;
+}
+
+}
+
+/* ===========================
+    MOBILE
+=========================== */
+
+@media(max-width:500px){
+
+.auth-page{
+
+    padding:15px;
+}
+
+.auth-container{
+
+    border-radius:20px;
+}
+
+.auth-form{
+
+    padding:30px 22px;
+}
+
+.auth-form h1{
+
+    font-size:2rem;
+}
+
+.auth-form p{
+
+    font-size:14px;
+}
+
+.auth-logo-side{
+
+    padding:30px;
+}
+
+.floating-logo{
+
+    width:90px;
+}
+
+.auth-logo-side h2{
+
+    font-size:1.7rem;
+}
+
+.auth-logo-side p{
+
+    font-size:14px;
+}
+
+.auth-btn{
+
+    padding:14px;
+}
+
+}

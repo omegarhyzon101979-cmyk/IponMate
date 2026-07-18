@@ -1,0 +1,132 @@
+import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+import "../styles/Profile.css";
+
+export default function Profile() {
+    const navigate = useNavigate();
+
+const [profileImage, setProfileImage] = useState("");
+const [name, setName] = useState("");
+const [email, setEmail] = useState("");
+const [phone, setPhone] = useState("");
+const [age, setAge] = useState("");
+const [address, setAddress] = useState("");
+
+  useEffect(() => {
+  setProfileImage(localStorage.getItem("profileImage") || "");
+  setName(localStorage.getItem("profileName") || "");
+  setEmail(localStorage.getItem("profileEmail") || "");
+  setPhone(localStorage.getItem("profilePhone") || "");
+  setAge(localStorage.getItem("profileAge") || "");
+  setAddress(localStorage.getItem("profileAddress") || "");
+}, []);
+
+const handleImage = (e) => {
+  const file = e.target.files[0];
+
+  if (!file) return;
+
+  const reader = new FileReader();
+
+  reader.onloadend = () => {
+    setProfileImage(reader.result);
+  };
+
+  reader.readAsDataURL(file);
+};
+
+  const saveProfile = () => {
+
+  localStorage.setItem("profileImage", profileImage);
+  localStorage.setItem("profileName", name);
+  localStorage.setItem("profileEmail", email);
+  localStorage.setItem("profilePhone", phone);
+  localStorage.setItem("profileAge", age);
+  localStorage.setItem("profileAddress", address);
+
+  alert("Profile Saved!");
+};
+
+  return (
+    <div className="profile-page">
+
+     <div className="profile-card">
+
+    <h1>My Profile</h1>
+
+    <div className="profile-image">
+
+        {profileImage ? (
+            <img src={profileImage} alt="Profile" />
+        ) : (
+            <div className="avatar">
+                👤
+            </div>
+        )}
+
+        <input
+            type="file"
+            accept="image/*"
+            onChange={handleImage}
+        />
+
+    </div>
+
+    <div className="input-group">
+        <label>Full Name</label>
+        <input
+            type="text"
+            value={name}
+            onChange={(e)=>setName(e.target.value)}
+        />
+    </div>
+
+    <div className="input-group">
+        <label>Email</label>
+        <input
+            type="email"
+            value={email}
+            onChange={(e)=>setEmail(e.target.value)}
+        />
+    </div>
+
+    <div className="input-group">
+        <label>Phone Number</label>
+        <input
+            type="text"
+            value={phone}
+            onChange={(e)=>setPhone(e.target.value)}
+        />
+    </div>
+
+    <div className="input-group">
+        <label>Age</label>
+        <input
+            type="number"
+            value={age}
+            onChange={(e)=>setAge(e.target.value)}
+        />
+    </div>
+
+    <div className="input-group">
+        <label>Address</label>
+        <textarea
+            value={address}
+            onChange={(e)=>setAddress(e.target.value)}
+        />
+    </div>
+
+    <div className="profile-buttons">
+
+        <button onClick={saveProfile}>
+            Save
+        </button>
+
+        <button onClick={()=>navigate("/manage")}>
+            Back
+        </button>
+    </div>
+  </div>
+</div>
+  );
+}
