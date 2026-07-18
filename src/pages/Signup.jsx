@@ -7,54 +7,63 @@ import "../styles/Login.css";
 export default function Signup() {
   const navigate = useNavigate();
 
-  const [fullName, setFullName] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [loading, setLoading] = useState(true);
+const [fullName, setFullName] = useState("");
+const [email, setEmail] = useState("");
+const [password, setPassword] = useState("");
+const [loading, setLoading] = useState(false);
 
-  const handleSignup = async () => {
-    if (!fullName || !email || !password) {
-      alert("Please fill in all fields.");
-      return;
-    }
+const handleSignup = async () => {
+  if (!fullName || !email || !password) {
+    alert("Please fill in all fields.");
+    return;
+  }
 
-    if (password.length < 6) {
-      alert("Password must be at least 6 characters.");
-      return;
-    }
+  if (password.length < 6) {
+    alert("Password must be at least 6 characters.");
+    return;
+  }
 
-    setLoading(true);
+  setLoading(true);
 
-    const { data, error } = await supabase.auth.signUp({
-      email,
-      password,
-      options: {
-        data: {
-          full_name: fullName,
-        },
+  const { data, error } = await supabase.auth.signUp({
+    email,
+    password,
+    options: {
+      data: {
+        full_name: fullName,
       },
-    });
+    },
+  });
 
+  if (error) {
     setLoading(false);
+    console.error(error);
+    alert(error.message);
+    return;
+  }
 
-    if (error) {
-      console.error(error);
-      alert(error.message);
-      return;
-    }
-
-    // create prorfile
-    if (data.user) {
-      await supabase.from("profile").insert({
+  if (data.user) {
+    const { error: profileError } = await supabase
+      .from("profile")
+      .insert({
         user_id: data.user.id,
         full_name: fullName,
         email: email,
       });
-    }
 
-    alert("Account created!");
-    navigate("/home");
-  };
+    if (profileError) {
+      console.error(profileError);
+      alert(profileError.message);
+      setLoading(false);
+      return;
+    }
+  }
+
+  setLoading(false);
+
+  alert("Account created!");
+  navigate("/home");
+};
 
   return (
     <div className="auth-page">

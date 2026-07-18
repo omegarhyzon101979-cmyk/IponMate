@@ -7,24 +7,25 @@ import "../styles/Login.css";
 export default function Login() {
   const navigate = useNavigate();
 
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [loading, setLoading] = useState(false);
+const [email, setEmail] = useState("");
+const [password, setPassword] = useState("");
+const [loading, setLoading] = useState(false);
 
-  const handleLogin = async () => {
-  const { data, error } = await supabase.auth.signInWithPassword({
+const handleLogin = async () => {
+  setLoading(true);
+
+  const { error } = await supabase.auth.signInWithPassword({
     email,
     password,
   });
 
-  console.log("DATA:", data);
-  console.log("ERROR:", error);
-
   if (error) {
+    setLoading(false);
     alert(error.message);
     return;
   }
 
+  setLoading(false);
   navigate("/home");
 };
 
@@ -53,13 +54,9 @@ export default function Login() {
             onChange={(e) => setPassword(e.target.value)}
           />
 
-          <button
-            className="auth-btn"
-            onClick={handleLogin}
-            disabled={loading}
-          >
-            {loading ? "Logging in..." : "Login"}
-          </button>
+          <button onClick={handleLogin} disabled={loading}>
+  {loading ? "Logging in..." : "Login"}
+</button>
 
           <div className="auth-footer">
             Don't have an account?
