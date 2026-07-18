@@ -54,9 +54,13 @@ const handleLogin = async () => {
             onChange={(e) => setPassword(e.target.value)}
           />
 
-          <button onClick={handleLogin} disabled={loading}>
-  {loading ? "Logging in..." : "Login"}
-</button>
+          <button
+            className="auth-btn"
+            onClick={handleLogin}
+            disabled={loading}
+          >
+            {loading ? "Logging in..." : "Login"}
+          </button>
 
           <div className="auth-footer">
             Don't have an account?
