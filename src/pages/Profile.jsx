@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import "../styles/Profile.css";
+import { supabase } from "../lib/supabase";
 
 export default function Profile() {
     const navigate = useNavigate();
@@ -45,6 +46,17 @@ const handleImage = (e) => {
   localStorage.setItem("profileAddress", address);
 
   alert("Profile Saved!");
+};
+
+const handleLogout = async () => {
+  const { error } = await supabase.auth.signOut();
+
+  if (error) {
+    alert(error.message);
+    return;
+  }
+
+  navigate("/");
 };
 
   return (
@@ -124,6 +136,10 @@ const handleImage = (e) => {
 
         <button onClick={()=>navigate("/manage")}>
             Back
+        </button>
+
+        <button onClick={handleLogout}>
+            Logout
         </button>
     </div>
   </div>

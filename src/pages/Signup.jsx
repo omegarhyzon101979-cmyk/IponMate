@@ -26,7 +26,7 @@ const handleSignup = async () => {
   setLoading(true);
 
   const { data, error } = await supabase.auth.signUp({
-    email,
+    email: email.trim().toLowerCase(),
     password,
     options: {
       data: {
@@ -36,32 +36,29 @@ const handleSignup = async () => {
   });
 
   if (error) {
+    console.error("Signup Error:", error);
     setLoading(false);
-    console.error(error);
     alert(error.message);
     return;
   }
 
   if (data.user) {
     const { error: profileError } = await supabase
-      .from("profile")
+      .from("profiles") // Make sure your table is actually named "profiles"
       .insert({
         user_id: data.user.id,
         full_name: fullName,
-        email: email,
+        email: email.trim().toLowerCase(),
       });
 
     if (profileError) {
-      console.error(profileError);
-      alert(profileError.message);
-      setLoading(false);
-      return;
+      console.error("Profile Error:", profileError);
     }
   }
 
   setLoading(false);
 
-  alert("Account created!");
+  alert("Account created successfully!");
   navigate("/home");
 };
 

@@ -12,23 +12,30 @@ const [password, setPassword] = useState("");
 const [loading, setLoading] = useState(false);
 
 const handleLogin = async () => {
+  if (!email || !password) {
+    alert("Please enter your email and password.");
+    return;
+  }
+
   setLoading(true);
 
-  const { error } = await supabase.auth.signInWithPassword({
-    email,
+  const { data, error } = await supabase.auth.signInWithPassword({
+    email: email.trim().toLowerCase(),
     password,
   });
 
+  setLoading(false);
+
   if (error) {
-    setLoading(false);
+    console.error("Login Error:", error);
     alert(error.message);
     return;
   }
 
-  setLoading(false);
+  console.log("Logged in:", data.user);
+
   navigate("/home");
 };
-
   return (
     <div className="auth-page">
 
