@@ -10,7 +10,7 @@ export default function Signup() {
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   const handleSignup = async () => {
     if (!fullName || !email || !password) {
@@ -24,7 +24,6 @@ export default function Signup() {
     }
 
     setLoading(true);
-    setLoading(false);
 
     const { data, error } = await supabase.auth.signUp({
       email,
