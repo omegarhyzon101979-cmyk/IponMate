@@ -19,56 +19,100 @@ function Home() {
 
   // Save Deposit
   const handleSave = async () => {
-    const amount = Number(deposit);
+  const amount = Number(deposit);
 
-    if (amount <= 0) {
-      alert("Please enter a valid amount.");
-      return;
-    }
+  if (amount <= 0) {
+    alert("Please enter a valid amount.");
+    return;
+  }
 
-    const newMoney = Number(money) + amount;
-    const newBalance = Number(balance) + amount;
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
 
-    const { error } = await supabase
+  if (!user) {
+    alert("Please log in.");
+    return;
+  }
+
+  const { data: finance, error: fetchError } = await supabase
     .from("finance")
-    .upsert({
-      id: 1,
+    .select("*")
+    .eq("user_id", user.id)
+    .single();
+
+  if (fetchError) {
+    console.error(fetchError);
+    return;
+  }
+
+  const newMoney = Number(finance.money) + amount;
+  const newBalance = Number(finance.balance) + amount;
+
+  const { error } = await supabase
+    .from("finance")
+    .update({
       money: newMoney,
-      balance: newBalance
-    });
+      balance: newBalance,
+    })
+    .eq("user_id", user.id);
 
-    if (error) {
-      console.error(error);
-      alert(error.message)
-      return;
-    }
+  if (error) {
+    console.error(error);
+    alert(error.message);
+    return;
+  }
 
-    setMoney(newMoney);
-    setBalance(newBalance);
-    setDeposit("");
+  setMoney(newMoney);
+  setBalance(newBalance);
+  setDeposit("");
 
-    alert("Money added successfully!");
-  };
+  alert("Money added successfully!");
+};
 
 /// effect
   useEffect(() => {
-    const loadFinance = async () => {
-      const { data, error } = await supabase
+  const loadFinance = async () => {
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    if (!user) return;
+
+    const { data, error } = await supabase
       .from("finance")
       .select("*")
-      .eq("id", 1)
+      .eq("user_id", user.id)
       .single();
 
-      if (error) {
-        console.error(error);
+    if (error) {
+      // No finance record yet, create one
+      if (error.code === "PGRST116") {
+        const { error: insertError } = await supabase
+          .from("finance")
+          .insert({
+            user_id: user.id,
+            money: 0,
+            balance: 0,
+          });
+
+        if (insertError) {
+          console.error(insertError);
+          return;
+        }
+
+        setMoney(0);
+        setBalance(0);
         return;
       }
 
-      if (data) {
-        setMoney(data.money || 0);
-        setBalance(data.balance || 0);
-      }
-    };
+      console.error(error);
+      return;
+    }
+
+    setMoney(data.money || 0);
+    setBalance(data.balance || 0);
+  };
 
   loadFinance();
 }, [location]);

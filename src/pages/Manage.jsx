@@ -32,15 +32,19 @@ const [editingGoal, setEditingGoal] = useState(null);
 
 /// loadData
 const loadData = async () => {
-  const { data, error } = await supabase
-    .from("finance")
-    .select("*")
-    .single();
+  const {
+    data: { user },
+  } = await supabase.auth.gentUser();
 
   if (error) {
-    console.log(error);
     return;
   }
+
+  const { data, eror } = await supabase
+  .from("finance")
+  .select("*")
+  .eq("user_id", user_id)
+  .single();
 
   if (data) {
     setMoney(data.money || 0);
@@ -54,8 +58,7 @@ const loadData = async () => {
 };
 
 // Add Expense function
-const saveExpense =  async () => {
-
+const saveExpense = async () => {
   const amount = Number(expenseAmount);
 
   if (!expenseName || amount <= 0) {
@@ -68,38 +71,45 @@ const saveExpense =  async () => {
     return;
   }
 
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    alert("Please login first.");
+    return;
+  }
+
   const newBalance = Number(balance) - amount;
   const newTotalSpent = Number(totalSpent) + amount;
 
-  // update finance
-  const {error: financeError} = await supabase
-  .from("finance")
-  .update({
-    balance: newBalance,
-    totalSpent: newTotalSpent
-  })
-  .eq("id", 1);
+  const { error: financeError } = await supabase
+    .from("finance")
+    .update({
+      balance: newBalance,
+      total_spent: newTotalSpent,
+    })
+    .eq("user_id", user.id);
 
-  if(financeError) {
+  if (financeError) {
     console.error(financeError);
     alert(financeError.message);
     return;
   }
 
-  // insert transaction
-  const {error: transactionError} = await supabase
-  .from("transactions")
-  .insert({
-    type: "Expense",
-    name: expenseName,
-    category: expenseCategory,
-    amount: amount,
-    date:new Date().toISOString(),
-  });
+  const { error } = await supabase
+    .from("transactions")
+    .insert({
+      user_id: user.id,
+      type: "Expense",
+      name: expenseName,
+      category: expenseCategory,
+      amount: amount,
+    });
 
-  if(transactionError) {
-    console.error(transactionError);
-    alert(transactionError.message);
+  if (error) {
+    console.error(error);
+    alert(error.message);
     return;
   }
 
@@ -109,6 +119,7 @@ const saveExpense =  async () => {
   await loadTransactions();
 
   setExpenseName("");
+  setExpenseCategory("Food");
   setExpenseAmount("");
   setShowExpenseModal(false);
 
@@ -116,8 +127,7 @@ const saveExpense =  async () => {
 };
 
 // Save or Edit Goal
-const saveGoal =  async () => {
-
+const saveGoal = async () => {
   const amount = Number(goalAmount);
 
   if (!goalName || amount <= 0) {
@@ -125,53 +135,25 @@ const saveGoal =  async () => {
     return;
   }
 
-  const isEditing = editingGoal !== null;
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
 
-  // editing existing goal
-  if (isEditing) {
-    const { error } = await supabase
-    .from("goals")
-    .update({
-      name: goalName,
-      amount: amount,
-    })
-    .eq("id", editingGoal.id);
-
-    if (error) {
-      console.error(error);
-      alert(error.message);
-      return;
-    }
-
-     const updatedGoals = goalHistory.map((goal) =>
-      goal.id === editingGoal.id
-        ? {
-            ...goal,
-            name: goalName,
-            amount: amount,
-          }
-        : goal
-    );
-
-    setGoalHistory(updatedGoals);
-    
-    setGoal(amount);
-
-    alert("Goal Updated!");
-
+  if (!user) {
+    alert("Please login first.");
+    return;
   }
 
-  // create new goal
-  else {
-    const { data, error } = await supabase
-    .from("goals")
-    .insert({
-      name: goalName,
-      amount: amount,
-      date: new Date().toISOString(),
-    })
-    .select()
-    .single();
+  // Edit existing goal
+  if (editingGoal) {
+    const { error } = await supabase
+      .from("goals")
+      .update({
+        name: goalName,
+        amount: amount,
+      })
+      .eq("id", editingGoal.id)
+      .eq("user_id", user.id);
 
     if (error) {
       console.error(error);
@@ -179,29 +161,70 @@ const saveGoal =  async () => {
       return;
     }
 
-    const updatedGoals = [
+    setGoalHistory((prev) =>
+      prev.map((goal) =>
+        goal.id === editingGoal.id
+          ? {
+              ...goal,
+              name: goalName,
+              amount: amount,
+            }
+          : goal
+      )
+    );
+
+    alert("Goal Updated!");
+  } 
+  
+  // Create new goal
+  else {
+    const { data, error } = await supabase
+      .from("goals")
+      .insert({
+        user_id: user.id,
+        name: goalName,
+        amount: amount,
+      })
+      .select()
+      .single();
+
+    if (error) {
+      console.error(error);
+      alert(error.message);
+      return;
+    }
+
+    setGoalHistory((prev) => [
       data,
-      ...goalHistory
-    ];
-
-    setGoalHistory(updatedGoals);
-
-    setGoal(amount);
+      ...prev,
+    ]);
 
     alert("Goal Saved!");
   }
+
+  setGoal(amount);
+  setGoalName("");
+  setGoalAmount("");
+  setEditingGoal(null);
+  setShowGoalModal(false);
 };
 
 // loadtransactions
 const loadTransactions = async () => {
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) return;
 
   const { data, error } = await supabase
-  .from("transactions")
-  .select("*")
-  .order("date", { ascending: false});
+    .from("transactions")
+    .select("*")
+    .eq("user_id", user.id)
+    .order("id", { ascending: false });
 
   if (error) {
-    console.error("Transaction load error:", error);
+    console.error(error);
     return;
   }
 
@@ -217,48 +240,52 @@ useEffect(() => {
 }, [balance, goal]);
 
 const saveIncome = async () => {
-
   const amount = Number(incomeAmount);
 
-  // Validate input
   if (!incomeName || amount <= 0) {
     alert("Please complete all fields.");
     return;
   }
 
-  // Update money and balance
-  const newMoney = Number(money) + amount;
-  const newBalance = Number(balance) + amount;
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
 
-  // Update finance table
-  const { error: financeError } = await supabase
-  .from("finance")
-  .update({
-    money: newMoney,
-    balance: newBalance,
-  })
-  .eq("id", 1)
-
-  if (financeError) {
-    console.error(financeError);
-    alert(financeError.message)
+  if (!user) {
+    alert("Please login first.");
     return;
   }
 
-  // Save Transaction
-  const { error: transactionError } = await supabase
-  .from("transactions")
-  .insert({
-    type: "Income",
-    name: incomeName,
-    amount: amount,
-    category: null,
-    date: new Date().toISOString(),
-  });
+  const newMoney = Number(money) + amount;
+  const newBalance = Number(balance) + amount;
 
-  if (transactionError) {
-    console.error(transactionError);
-    alert(transactionError.message);
+  const { error: financeError } = await supabase
+    .from("finance")
+    .update({
+      money: newMoney,
+      balance: newBalance,
+    })
+    .eq("user_id", user.id);
+
+  if (financeError) {
+    console.error(financeError);
+    alert(financeError.message);
+    return;
+  }
+
+  const { error } = await supabase
+    .from("transactions")
+    .insert({
+      user_id: user.id,
+      type: "Income",
+      name: incomeName,
+      category: null,
+      amount: amount,
+    });
+
+  if (error) {
+    console.error(error);
+    alert(error.message);
     return;
   }
 
@@ -328,58 +355,73 @@ const handleExport = () => {
   alert("Export Successful!");
 };
 
-const completeGoals = async (id) => {
-
   // find the goal
+  const completeGoals = async (id) => {
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    alert("Please login first.");
+    return;
+  }
+
   const goal = goalHistory.find(
     (goal) => goal.id === id
   );
 
   if (!goal) {
-    alert("Goal not found.")
+    alert("Goal not found.");
     return;
   }
 
+  const completedDate = new Date().toISOString();
+
+  // Save to completed goals
   const { error: completedError } = await supabase
-  .from("completed_goals")
-  .insert({
-    name: goal.name,
-    amount: goal.amount,
-    completed_date: new Date().toISOString(),
-  });
+    .from("completed_goals")
+    .insert({
+      user_id: user.id,
+      name: goal.name,
+      amount: goal.amount,
+      completed_date: completedDate,
+    });
 
   if (completedError) {
-    console.error("Compledted goal error:",completedError);
+    console.error("Completed goal error:", completedError);
     alert(completedError.message);
     return;
   }
 
-  const {error: deleteError} = await supabase
-  .from("goals")
-  .delete()
-  .eq("id", id);
+
+  // Remove from active goals
+  const { error: deleteError } = await supabase
+    .from("goals")
+    .delete()
+    .eq("id", id)
+    .eq("user_id", user.id);
 
   if (deleteError) {
-    console.error("Delete goal error:",deleteError);
+    console.error("Delete goal error:", deleteError);
     alert(deleteError.message);
     return;
   }
 
-  // Update React State
-  const updateHistory = goalHistory.filter(
-    (goal) => goal.id !== id
+
+  // Update UI
+  setGoalHistory((prev) =>
+    prev.filter((item) => item.id !== id)
   );
 
-  const updatedCompletedGoals = [
-  {
-    ...goal,
-    completed_date: new Date().toISOString(),
-  },
-  ...completedGoals,
-];
 
-  setGoalHistory(updateHistory);
-  setCompletedGoals(updatedCompletedGoals);
+  setCompletedGoals((prev) => [
+    {
+      ...goal,
+      completed_date: completedDate,
+    },
+    ...prev,
+  ]);
+
 
   alert("Goal Completed!");
 };
@@ -393,28 +435,37 @@ const editGoal = (goal) => {
 
 /// load goals
 const loadGoals = async () => {
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) return;
 
   const { data, error } = await supabase
     .from("goals")
     .select("*")
+    .eq("user_id", user.id)
     .order("id", { ascending: false });
-
 
   if (error) {
     console.error(error);
     return;
   }
 
-
   setGoalHistory(data || []);
-
 };
 
 const loadCompletedGoals = async () => {
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) return;
 
   const { data, error } = await supabase
     .from("completed_goals")
     .select("*")
+    .eq("user_id", user.id)
     .order("id", { ascending: false });
 
 
@@ -423,9 +474,7 @@ const loadCompletedGoals = async () => {
     return;
   }
 
-
   setCompletedGoals(data || []);
-
 };
 
 // Load saved data (runs once)
@@ -435,7 +484,7 @@ useEffect(() => {
   loadGoals();
   loadCompletedGoals();
 }, []);
-
+}
 
 
   return (
