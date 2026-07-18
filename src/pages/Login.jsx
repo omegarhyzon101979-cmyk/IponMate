@@ -4,7 +4,7 @@ import { supabase } from "../lib/supabase";
 import logo from "../assets/logo.png";
 import "../styles/Login.css";
 
-export default function Login() {
+function Login() {
   const navigate = useNavigate();
 
 const [email, setEmail] = useState("");
@@ -101,3 +101,5 @@ const handleLogin = async () => {
     </div>
   );
 }
+
+export default Login;

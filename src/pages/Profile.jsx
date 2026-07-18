@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import "../styles/Profile.css";
 import { supabase } from "../lib/supabase";
 
-export default function Profile() {
+function Profile() {
     const navigate = useNavigate();
 
 const [profileImage, setProfileImage] = useState("");
@@ -171,3 +171,5 @@ useEffect(() => {
 </div>
   );
 }
+
+export default Profile;

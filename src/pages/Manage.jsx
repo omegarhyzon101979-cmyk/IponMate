@@ -3,7 +3,7 @@ import { supabase } from "../lib/supabase";
 import { useNavigate } from "react-router-dom";
 import "../styles/Manage.css";
 
-export default function Manage() {
+function Manage() {
   const navigate = useNavigate();
 
  // State
@@ -36,15 +36,18 @@ const loadData = async () => {
     data: { user },
   } = await supabase.auth.gentUser();
 
-  if (error) {
-    return;
-  }
+  if (!user) return;
 
-  const { data, eror } = await supabase
+  const { data, error } = await supabase
   .from("finance")
   .select("*")
-  .eq("user_id", user_id)
+  .eq("user_id", user.id)
   .single();
+
+  if (error) {
+    console.error(error);
+    return;
+  }
 
   if (data) {
     setMoney(data.money || 0);
@@ -484,8 +487,6 @@ useEffect(() => {
   loadGoals();
   loadCompletedGoals();
 }, []);
-}
-
 
   return (
     <div className="manage-page">
@@ -903,3 +904,5 @@ Export
   </div>
   );
 }
+
+export default Manage;
