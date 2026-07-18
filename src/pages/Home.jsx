@@ -5,7 +5,7 @@ import { supabase } from "../lib/supabase";
 import logo from "../assets/logo.png";
 import "../styles/Home.css";
 
-function Home() {
+export default function Home() {
   const navigate = useNavigate();
 
   const location = useLocation();
@@ -193,5 +193,3 @@ function Home() {
     </div>
   );
 }
-
-export default Home;
