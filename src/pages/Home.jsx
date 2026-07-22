@@ -19,103 +19,106 @@ function Home() {
 
   // Save Deposit
   const handleSave = async () => {
-  const amount = Number(deposit);
+    const amount = Number(deposit);
 
-  if (amount <= 0) {
-    alert("Please enter a valid amount.");
-    return;
-  }
+    if (amount <= 0) {
+      alert("Please enter a valid amount.");
+      return;
+    }
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    alert("Please log in.");
-    return;
-  }
-
-  const { data: finance, error: fetchError } = await supabase
-    .from("finance")
-    .select("*")
-    .eq("user_id", user.id)
-    .single();
-
-  if (fetchError) {
-    console.error(fetchError);
-    return;
-  }
-
-  const newMoney = Number(finance.money) + amount;
-  const newBalance = Number(finance.balance) + amount;
-
-  const { error } = await supabase
-    .from("finance")
-    .update({
-      money: newMoney,
-      balance: newBalance,
-    })
-    .eq("user_id", user.id);
-
-  if (error) {
-    console.error(error);
-    alert(error.message);
-    return;
-  }
-
-  setMoney(newMoney);
-  setBalance(newBalance);
-  setDeposit("");
-
-  alert("Money added successfully!");
-};
-
-/// effect
-  useEffect(() => {
-  const loadFinance = async () => {
     const {
       data: { user },
     } = await supabase.auth.getUser();
 
-    if (!user) return;
-
-    const { data, error } = await supabase
-      .from("finance")
-      .select("*")
-      .eq("user_id", user.id)
-      .single();
-
-    if (error) {
-      // No finance record yet, create one
-      if (error.code === "PGRST116") {
-        const { error: insertError } = await supabase
-          .from("finance")
-          .insert({
-            user_id: user.id,
-            money: 0,
-            balance: 0,
-          });
-
-        if (insertError) {
-          console.error(insertError);
-          return;
-        }
-
-        setMoney(0);
-        setBalance(0);
-        return;
-      }
-
-      console.error(error);
+    if (!user) {
+      alert("Please login first.");
       return;
     }
 
-    setMoney(data.money || 0);
-    setBalance(data.balance || 0);
+    // Get existing finance row
+    const { data: finance, error: fetchError } = await supabase
+      .from("finance")
+      .select("*")
+      .eq("user_id", user.id)
+      .maybeSingle();
+
+    if (fetchError) {
+      console.error("Fetch error:", fetchError);
+      alert(fetchError.message);
+      return;
+    }
+
+    // Calculate new values
+    const newMoney = Number(finance?.money || 0) + amount;
+    const newBalance = Number(finance?.money || 0) + amount;
+
+    if (finance) {
+      //update exisitng row
+      const { error: updateError } = await supabase
+        .from("finance")
+        .update({
+          money: newMoney,
+          balance: newBalance,
+        })
+        .eq("user_id", user.id);
+
+      if (updateError) {
+        console.error("Update error:", updateError);
+        alert(updateError.message);
+        return;
+      }
+    } else {
+      // Create new row
+      const { error: insertError } = await supabase.from("finance").insert({
+        user_id: user.id,
+        money: newMoney,
+        balance: newBalance,
+        total_spent: 0,
+        goal: 50000,
+      });
+
+      if (insertError) {
+        console.error(insertError);
+        alert(insertError.message);
+        return;
+      }
+    }
+
+    setMoney(newMoney);
+    setBalance(newBalance);
+
+    setDeposit("");
+    alert("Money saved successfully!");
   };
 
-  loadFinance();
-}, [location]);
+  /// effect
+  useEffect(() => {
+    const loadFinance = async () => {
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+
+      if (!user) return;
+
+      const { data, error } = await supabase
+        .from("finance")
+        .select("*")
+        .eq("user_id", user.id)
+        .single();
+
+      if (error) {
+        console.error(error);
+        return;
+      }
+
+      if (data) {
+        setMoney(Number(data.money) || 0);
+        setBalance(Number(data.balance) || 0);
+      }
+    };
+
+    loadFinance();
+  }, [location]);
 
   return (
     <div className="App">
@@ -126,8 +129,8 @@ function Home() {
 
       <div className="card">
         <p className="subtitle">
-          Save Smarter. Reach your financial goals.
-          This app is an expense tracker.
+          Save Smarter. Reach your financial goals. This app is an expense
+          tracker.
         </p>
 
         <div className="form-container">
@@ -145,11 +148,7 @@ function Home() {
           <div className="input-group">
             <label>Ipon</label>
 
-            <input
-              type="number"
-              value={balance}
-              readOnly
-            />
+            <input type="number" value={balance} readOnly />
           </div>
         </div>
       </div>
@@ -171,10 +170,7 @@ function Home() {
           Save
         </button>
 
-        <button
-          className="btn"
-          onClick={() => navigate("/manage")}
-        >
+        <button className="btn" onClick={() => navigate("/manage")}>
           Manage
         </button>
       </div>

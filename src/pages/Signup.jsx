@@ -7,81 +7,72 @@ import "../styles/Login.css";
 function Signup() {
   const navigate = useNavigate();
 
-const [fullName, setFullName] = useState("");
-const [email, setEmail] = useState("");
-const [password, setPassword] = useState("");
-const [loading, setLoading] = useState(false);
+  const [fullName, setFullName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
 
-const handleSignup = async () => {
-  if (!fullName || !email || !password) {
-    alert("Please fill in all fields.");
-    return;
-  }
+  const handleSignup = async () => {
+    if (!fullName || !email || !password) {
+      alert("Please fill in all fields.");
+      return;
+    }
 
-  if (password.length < 6) {
-    alert("Password must be at least 6 characters.");
-    return;
-  }
+    if (password.length < 6) {
+      alert("Password must be at least 6 characters.");
+      return;
+    }
 
-  setLoading(true);
+    setLoading(true);
 
-  const { data, error } = await supabase.auth.signUp({
-    email: email.trim().toLowerCase(),
-    password,
-    options: {
-      data: {
-        full_name: fullName,
+    const { data, error } = await supabase.auth.signUp({
+      email: email.trim().toLowerCase(),
+      password,
+      options: {
+        data: {
+          full_name: fullName,
+        },
       },
-    },
-  });
+    });
 
-  if (error) {
-    console.error("Signup Error:", error);
     setLoading(false);
-    alert(error.message);
-    return;
-  }
 
-  if (data.user) {
-    const { error: profileError } = await supabase
-      .from("profiles") // Make sure your table is actually named "profiles"
-      .insert({
+    if (error) {
+      alert(error.message);
+      return;
+    }
+
+    if (data.user) {
+      await supabase.from("profiles").insert({
         user_id: data.user.id,
         full_name: fullName,
-        email: email.trim().toLowerCase(),
       });
 
-    if (profileError) {
-      console.error("Profile Error:", profileError);
+      await supabase.from("finance").insert({
+        user_id: data.user.id,
+        money: 0,
+        balance: 0,
+        total_spent: 0,
+        goal: 50000,
+      });
     }
-  }
 
-  setLoading(false);
-
-  alert("Account created successfully!");
-  navigate("/home");
-};
+    alert("Account created successfully!");
+    navigate("/home");
+  };
 
   return (
     <div className="auth-page">
       <div className="auth-container signup-layout">
-
         <div className="auth-logo-side">
-          <img
-            src={logo}
-            alt="IponMate"
-            className="floating-logo"
-          />
+          <img src={logo} alt="IponMate" className="floating-logo" />
 
-          <h2>IponMate</h2>
+          <h2>IPONMATE</h2>
 
-          <p>
-            Start your savings journey today.
-          </p>
+          <p>Start your savings journey today.</p>
         </div>
 
         <div className="auth-form">
-
           <h1>Create Account</h1>
 
           <p>Join IponMate and manage your savings.</p>
@@ -117,15 +108,9 @@ const handleSignup = async () => {
 
           <div className="auth-footer">
             Already have an account?
-
-            <Link to="/">
-              Login
-            </Link>
-
+            <Link to="/">Login</Link>
           </div>
-
         </div>
-
       </div>
     </div>
   );

@@ -4,171 +4,188 @@ import "../styles/Profile.css";
 import { supabase } from "../lib/supabase";
 
 function Profile() {
-    const navigate = useNavigate();
+  const navigate = useNavigate();
 
-const [profileImage, setProfileImage] = useState("");
-const [name, setName] = useState("");
-const [email, setEmail] = useState("");
-const [phone, setPhone] = useState("");
-const [age, setAge] = useState("");
-const [address, setAddress] = useState("");
+  const [profileImage, setProfileImage] = useState("");
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
+  const [age, setAge] = useState("");
+  const [address, setAddress] = useState("");
 
   useEffect(() => {
-  setProfileImage(localStorage.getItem("profileImage") || "");
-  setName(localStorage.getItem("profileName") || "");
-  setEmail(localStorage.getItem("profileEmail") || "");
-  setPhone(localStorage.getItem("profilePhone") || "");
-  setAge(localStorage.getItem("profileAge") || "");
-  setAddress(localStorage.getItem("profileAddress") || "");
-}, []);
+    setProfileImage(localStorage.getItem("profileImage") || "");
+    setName(localStorage.getItem("profileName") || "");
+    setEmail(localStorage.getItem("profileEmail") || "");
+    setPhone(localStorage.getItem("profilePhone") || "");
+    setAge(localStorage.getItem("profileAge") || "");
+    setAddress(localStorage.getItem("profileAddress") || "");
+  }, []);
 
-const handleImage = (e) => {
-  const file = e.target.files[0];
+  const handleImage = (e) => {
+    const file = e.target.files[0];
 
-  if (!file) return;
+    if (!file) return;
 
-  const reader = new FileReader();
+    const reader = new FileReader();
 
-  reader.onloadend = () => {
-    setProfileImage(reader.result);
+    reader.onloadend = () => {
+      setProfileImage(reader.result);
+    };
+
+    reader.readAsDataURL(file);
   };
 
-  reader.readAsDataURL(file);
-};
-
   const saveProfile = () => {
+    localStorage.setItem("profileImage", profileImage);
+    localStorage.setItem("profileName", name);
+    localStorage.setItem("profileEmail", email);
+    localStorage.setItem("profilePhone", phone);
+    localStorage.setItem("profileAge", age);
+    localStorage.setItem("profileAddress", address);
 
-  localStorage.setItem("profileImage", profileImage);
-  localStorage.setItem("profileName", name);
-  localStorage.setItem("profileEmail", email);
-  localStorage.setItem("profilePhone", phone);
-  localStorage.setItem("profileAge", age);
-  localStorage.setItem("profileAddress", address);
+    alert("Profile Saved!");
+  };
 
-  alert("Profile Saved!");
-};
+  const handleLogout = async () => {
+    const { error } = await supabase.auth.signOut();
 
-const handleLogout = async () => {
-  const { error } = await supabase.auth.signOut();
+    if (error) {
+      alert(error.message);
+      return;
+    }
 
-  if (error) {
-    alert(error.message);
-    return;
-  }
+    navigate("/");
+  };
 
-  navigate("/");
-};
+  const loadProfile = async () => {
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
 
-const loadProfile = async () => {
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+    if (!user) return;
 
-  if (!user) return;
+    const { data, error } = await supabase
+      .from("profiles")
+      .select("*")
+      .eq("user_id", user.id)
+      .single();
 
-  const { data, error } = await supabase
-    .from("profiles")
-    .select("*")
-    .eq("user_id", user.id)
-    .single();
+    if (error) {
+      console.error(error);
+      return;
+    }
 
-  if (error) {
-    console.error(error);
-    return;
-  }
+    console.log(data);
+  };
 
-  console.log(data);
-};
-
-useEffect(() => {
-  loadProfile();
-}, []);
+  useEffect(() => {
+    loadProfile();
+  }, []);
 
   return (
     <div className="profile-page">
+      <div className="profile-card">
+        {/* Header */}
+        <div className="profile-header">
+          <div className="profile-avatar">
+            {profileImage ? (
+              <img src={profileImage} alt="Profile" />
+            ) : (
+              <div className="avatar">👤</div>
+            )}
+          </div>
 
-     <div className="profile-card">
+          <h1>My Profile</h1>
+          <p>Manage your personal information</p>
+        </div>
 
-    <h1>My Profile</h1>
+        {/* Upload Image */}
+        <div className="profile-image">
+          <label htmlFor="profile-upload" className="upload-btn">
+            Change Photo
+          </label>
 
-    <div className="profile-image">
-
-        {profileImage ? (
-            <img src={profileImage} alt="Profile" />
-        ) : (
-            <div className="avatar">
-                👤
-            </div>
-        )}
-
-        <input
+          <input
+            id="profile-upload"
             type="file"
             accept="image/*"
             onChange={handleImage}
-        />
+            hidden
+          />
+        </div>
 
-    </div>
-
-    <div className="input-group">
-        <label>Full Name</label>
-        <input
+        {/* Full Name */}
+        <div className="input-group">
+          <label>Full Name</label>
+          <input
             type="text"
             value={name}
-            onChange={(e)=>setName(e.target.value)}
-        />
-    </div>
+            onChange={(e) => setName(e.target.value)}
+            placeholder="Enter your full name"
+          />
+        </div>
 
-    <div className="input-group">
-        <label>Email</label>
-        <input
+        {/* Email */}
+        <div className="input-group">
+          <label>Email Address</label>
+          <input
             type="email"
             value={email}
-            onChange={(e)=>setEmail(e.target.value)}
-        />
-    </div>
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="Enter your email"
+          />
+        </div>
 
-    <div className="input-group">
-        <label>Phone Number</label>
-        <input
+        {/* Phone Number */}
+        <div className="input-group">
+          <label>Phone Number</label>
+          <input
             type="text"
             value={phone}
-            onChange={(e)=>setPhone(e.target.value)}
-        />
-    </div>
+            onChange={(e) => setPhone(e.target.value)}
+            placeholder="Enter your phone number"
+          />
+        </div>
 
-    <div className="input-group">
-        <label>Age</label>
-        <input
+        {/* Age */}
+        <div className="input-group">
+          <label>Age</label>
+          <input
             type="number"
             value={age}
-            onChange={(e)=>setAge(e.target.value)}
-        />
-    </div>
+            onChange={(e) => setAge(e.target.value)}
+            placeholder="Enter your age"
+          />
+        </div>
 
-    <div className="input-group">
-        <label>Address</label>
-        <textarea
+        {/* Address */}
+        <div className="input-group">
+          <label>Address</label>
+          <textarea
             value={address}
-            onChange={(e)=>setAddress(e.target.value)}
-        />
-    </div>
+            onChange={(e) => setAddress(e.target.value)}
+            placeholder="Enter your address"
+            rows="3"
+          />
+        </div>
 
-    <div className="profile-buttons">
+        {/* Buttons */}
+        <div className="profile-buttons">
+          <button className="save-btn" onClick={saveProfile}>
+            Save Changes
+          </button>
 
-        <button onClick={saveProfile}>
-            Save
-        </button>
-
-        <button onClick={()=>navigate("/manage")}>
+          <button className="back-btn" onClick={() => navigate("/manage")}>
             Back
-        </button>
+          </button>
 
-        <button onClick={handleLogout}>
+          <button className="logout-btn" onClick={handleLogout}>
             Logout
-        </button>
+          </button>
+        </div>
+      </div>
     </div>
-  </div>
-</div>
   );
 }
 

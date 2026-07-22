@@ -1,52 +1,199 @@
-.profile-page{
-    min-height:100vh;
-    display:flex;
-    justify-content:center;
-    align-items:center;
-    background:#eef4ff;
+.profile-page {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: linear-gradient(135deg, #eef4ff 0%, #dbeafe 100%);
+  padding: 20px;
 }
 
-.profile-card{
-    width:420px;
-    background:white;
-    padding:35px;
-    border-radius:20px;
-    box-shadow:0 10px 30px rgba(0,0,0,.1);
+.profile-card {
+  width: 100%;
+  max-width: 500px;
+  background: white;
+  padding: 40px 35px;
+  border-radius: 24px;
+  box-shadow: 0 20px 50px rgba(37, 99, 235, 0.15);
+  position: relative;
+  overflow: hidden;
 }
 
-.profile-card h1{
-    color:#2563EB;
-    margin-bottom:25px;
+.profile-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 140px;
+  background: linear-gradient(135deg, #2563eb, #3b82f6);
 }
 
-.input-group{
-    display:flex;
-    flex-direction:column;
-    margin-bottom:20px;
+/* Header */
+.profile-header {
+  position: relative;
+  text-align: center;
+  margin-bottom: 25px;
 }
 
-.input-group label{
-    margin-bottom:8px;
-    font-weight:600;
+.profile-header h1 {
+  margin-top: 15px;
+  margin-bottom: 5px;
+  color: #1e293b;
+  font-size: 28px;
+  font-weight: 700;
 }
 
-.input-group input{
-    padding:12px;
-    border:1px solid #ccc;
-    border-radius:10px;
+.profile-header p {
+  color: #64748b;
+  font-size: 15px;
 }
 
-.profile-buttons{
-    display:flex;
-    justify-content:space-between;
-    margin-top:20px;
+/* Avatar */
+.profile-avatar {
+  width: 115px;
+  height: 115px;
+  border-radius: 50%;
+  background: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+  border: 4px solid white;
+  overflow: hidden;
 }
 
-.profile-buttons button{
-    padding:12px 24px;
-    border:none;
-    border-radius:10px;
-    cursor:pointer;
-    background:#2563EB;
-    color:white;
+.profile-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.avatar {
+  font-size: 52px;
+  color: #64748b;
+}
+
+/* Upload button */
+.profile-image {
+  text-align: center;
+  margin-bottom: 25px;
+}
+
+.upload-btn {
+  display: inline-block;
+  padding: 10px 22px;
+  background: #2563eb;
+  color: white;
+  border-radius: 12px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  transition: all 0.3s ease;
+}
+
+.upload-btn:hover {
+  background: #1d4ed8;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 16px rgba(37, 99, 235, 0.3);
+}
+
+/* Input fields */
+.input-group {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 20px;
+}
+
+.input-group label {
+  margin-bottom: 8px;
+  font-weight: 600;
+  color: #334155;
+  font-size: 14px;
+}
+
+.input-group input,
+.input-group textarea {
+  padding: 14px 16px;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  font-size: 15px;
+  transition: all 0.3s ease;
+  background: #f8fafc;
+  resize: none;
+}
+
+.input-group input:focus,
+.input-group textarea:focus {
+  outline: none;
+  border-color: #2563eb;
+  background: white;
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.15);
+}
+
+/* Buttons */
+.profile-buttons {
+  display: flex;
+  gap: 12px;
+  margin-top: 30px;
+}
+
+.profile-buttons button {
+  flex: 1;
+  padding: 14px 20px;
+  border: none;
+  border-radius: 14px;
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 600;
+  transition: all 0.3s ease;
+}
+
+/* Save button */
+.save-btn {
+  background: linear-gradient(135deg, #2563eb, #3b82f6);
+  color: white;
+}
+
+.save-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 20px rgba(37, 99, 235, 0.3);
+}
+
+/* Back button */
+.back-btn {
+  background: #f1f5f9;
+  color: #334155;
+}
+
+.back-btn:hover {
+  background: #e2e8f0;
+  transform: translateY(-2px);
+}
+
+/* Logout button */
+.logout-btn {
+  background: #ef4444;
+  color: white;
+}
+
+.logout-btn:hover {
+  background: #dc2626;
+  transform: translateY(-2px);
+  box-shadow: 0 10px 20px rgba(239, 68, 68, 0.3);
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+  .profile-card {
+    padding: 30px 25px;
+  }
+
+  .profile-buttons {
+    flex-direction: column;
+  }
+
+  .profile-buttons button {
+    width: 100%;
+  }
 }
